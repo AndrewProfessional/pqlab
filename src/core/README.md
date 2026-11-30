@@ -14,7 +14,7 @@ Owner: participant 4. Namespace `pq`. Interfaces live in `include/pq/`.
 ## Registry
 
 - `Registry::global()` is built on first use by calling each module's `register_algorithms()`.
-  It registers ML-KEM, AES, Kuznyechik, GCM and the ECB/CBC/CTR cipher modes.
+  It registers ML-KEM, HQC, AES, Kuznyechik, GCM and the ECB/CBC/CTR cipher modes.
 - Duplicate names and empty factories throw `pq::Error`; so do unknown names.
 - `aead(mode, cipher)` builds `mode` around a fresh `cipher` instance, so
   `aead("GCM", "AES-256")->name() == "AES-256-GCM"`.

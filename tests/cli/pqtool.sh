@@ -51,3 +51,24 @@ cp migrated corrupt
 truncate -s -1 corrupt
 expect_failure "$tool" decrypt corrupt rejected "${password_args[@]}"
 test ! -e rejected
+
+hqc_id=$("$tool" create HQC-1 migration "${password_args[@]}")
+"$tool" rewrap migrated hqc-envelope HQC-1 "${password_args[@]}"
+"$tool" decrypt hqc-envelope hqc-opened "${password_args[@]}"
+cmp source hqc-opened
+python3 - "$hqc_id" <<'PY'
+from pathlib import Path
+import sys
+
+def header_and_body(path):
+    data = Path(path).read_bytes()
+    kem_length = int.from_bytes(data[30:34], "big")
+    return data[:13], data[13], data[14:30].hex(), data[94 + kem_length:]
+
+before, after = map(header_and_body, ("migrated", "hqc-envelope"))
+assert before[0] == after[0] and before[1] == 1 and after[1] == 16
+assert after[2] == sys.argv[1] and before[3] == after[3] and before[3]
+PY
+"$tool" rewrap hqc-envelope back-to-mlkem ML-KEM-512 "${password_args[@]}"
+"$tool" decrypt back-to-mlkem back-opened "${password_args[@]}"
+cmp source back-opened

@@ -29,3 +29,13 @@ cmp message.bin restored.bin
 `rewrap` проверяет упаковку DEK и переносит зашифрованные данные побитово. Их теги
 проверяет `decrypt`. Для переноса к активному ключу другого KEM укажите его имя между
 выходным путём и `--password-file`.
+
+Для миграции с ML-KEM на HQC создайте активную запись нового семейства и укажите
+целевой KEM в команде переупаковки. Следующие команды продолжают пример выше.
+
+```bash
+"$tool" create HQC-1 migration --password-file password.bin
+"$tool" rewrap migrated.pql hqc.pql HQC-1 --password-file password.bin
+"$tool" decrypt hqc.pql restored-hqc.bin --password-file password.bin
+cmp message.bin restored-hqc.bin
+```

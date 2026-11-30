@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "cipher/register.hpp"
+#include "kem/hqc/register.hpp"
 #include "kem/mlkem/register.hpp"
 #include "mode/register.hpp"
 #include "pq/error.hpp"
@@ -49,6 +50,7 @@ Registry& Registry::global() {
   static Registry instance = [] {
     Registry r;
     mlkem::register_algorithms(r);
+    hqc::register_algorithms(r);
     cipher::register_algorithms(r);
     mode::register_algorithms(r);
     return r;
