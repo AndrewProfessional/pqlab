@@ -24,7 +24,7 @@ uint64_t integer(std::string_view value) {
 }
 
 void help() {
-  std::cout << "pqbench --suite all|kem|cipher|mode|aead|hybrid [--filter NAME]\n"
+  std::cout << "pqbench --suite all|kem|gf2x|cipher|mode|aead|hybrid [--filter NAME]\n"
                "        [--iterations N>=10000] [--seconds N>=1] [--warmup N]\n"
                "        [--sizes 16,256,4096,65536,1048576] [--output FILE.csv]\n"
                "pqbench --list\n\n"
@@ -92,8 +92,9 @@ int main(int argc, char** argv) {
         throw pq::Error("unknown option: " + std::string(arg));
       }
     }
-    if (options.suite != "all" && options.suite != "kem" && options.suite != "cipher" &&
-        options.suite != "mode" && options.suite != "aead" && options.suite != "hybrid") {
+    if (options.suite != "all" && options.suite != "kem" && options.suite != "gf2x" &&
+        options.suite != "cipher" && options.suite != "mode" && options.suite != "aead" &&
+        options.suite != "hybrid") {
       throw pq::Error("unknown benchmark suite");
     }
     if (options.kem_iterations < 10000 || !std::isfinite(options.seconds) || options.seconds < 1 ||

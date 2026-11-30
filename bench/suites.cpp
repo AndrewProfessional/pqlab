@@ -6,6 +6,7 @@
 #include <limits>
 #include <string_view>
 
+#include "bench/hqc_product.hpp"
 #include "bench/measure.hpp"
 #include "core/endian.hpp"
 #include "hybrid/kem_dem.hpp"
@@ -51,6 +52,11 @@ size_t run_benchmarks(const Registry& registry, const RunOptions& options,
   };
 
   for (const auto& name : registry.list_kems()) {
+    if (selected(options, "gf2x", name)) {
+      auto timing = bulk_options(options, 0);
+      timing.batch_size = 1;
+      rows += measure_hqc_product(name, rng, timing, consume);
+    }
     if (!selected(options, "kem", name)) {
       continue;
     }

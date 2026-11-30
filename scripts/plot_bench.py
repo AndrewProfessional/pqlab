@@ -14,6 +14,7 @@ FIELDS = (
 ).split(",")
 OPS = {
     "KEM": {"keygen", "encaps", "decaps"},
+    "gf2x": {"schoolbook", "karatsuba"},
     "cipher": {"set_key", "encrypt", "decrypt"},
     "mode": {"encrypt", "decrypt"},
     "AEAD": {"seal", "open"},
@@ -116,6 +117,19 @@ def render(rows, output_dir, formats):
             fig.savefig(path, dpi=180, facecolor="white")
             paths.append(path)
         plt.close(fig)
+
+    products = [r for r in rows if r["primitive"] == "gf2x"]
+    if products:
+        fig, ax = plt.subplots(figsize=(9, 5))
+        for op in ("schoolbook", "karatsuba"):
+            group = sorted((r for r in products if r["op"] == op), key=lambda r: r["msg_bytes"])
+            if group:
+                ax.plot([r["param"] for r in group], [r["median_ns"] / 1e6 for r in group],
+                        "o-", label=op)
+        ax.set_ylabel("Медиана времени умножения, мс")
+        ax.set_title("Умножение многочленов HQC")
+        ax.legend()
+        save(fig, "hqc_polynomial_product")
 
     kem = [r for r in rows if r["primitive"] == "KEM"]
     operations = ("keygen", "encaps", "decaps")

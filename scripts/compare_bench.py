@@ -257,7 +257,7 @@ def render_series(current, output_dir, baseline=None, label="current", baseline_
         fig.suptitle("KEM: медианы независимых запусков и диапазон min–max", fontweight="bold")
         save(fig, "kem_repeated_latency")
 
-    for primitive in ("cipher", "mode", "AEAD", "hybrid"):
+    for primitive in ("cipher", "mode", "AEAD", "hybrid", "gf2x"):
         operations = sorted({key[2] for key in current.summary if key[0] == primitive})
         for op in operations:
             keys = [key for key in current.summary if key[0] == primitive and key[2] == op
@@ -266,7 +266,7 @@ def render_series(current, output_dir, baseline=None, label="current", baseline_
                 continue
             names = sorted({key[1] for key in keys}, key=name_order)
             fig, ax = plt.subplots(figsize=(11, 6))
-            latency = primitive == "hybrid" or op == "set_key"
+            latency = primitive in ("hybrid", "gf2x") or op == "set_key"
             for name_index, name in enumerate(names):
                 name_keys = [key for key in keys if key[1] == name]
                 name_keys.sort(key=lambda key: key[3])
@@ -300,7 +300,7 @@ def render_series(current, output_dir, baseline=None, label="current", baseline_
                 ax.set_ylabel("Время настройки ключа, мкс")
             else:
                 ax.set_xscale("log", base=2)
-                ax.set_xlabel("Размер сообщения, байт")
+                ax.set_xlabel("Размер многочлена, байт" if primitive == "gf2x" else "Размер сообщения, байт")
                 ax.set_ylabel("Время операции, мс" if latency else "Скорость, МиБ/с")
             ax.set_ylim(bottom=0)
             ax.set_title(f"{primitive}: {op} · медианы запусков и диапазон min–max", pad=18)
