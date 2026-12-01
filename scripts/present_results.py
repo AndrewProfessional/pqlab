@@ -14,9 +14,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from compare_bench import load_series
+from hybrid_performance_figure import hybrid_fig
 from kem_assessment_figure import assessment_figure
+from kem_performance_figures import exchange_fig, perf_fig
 from plot_hqc_avalanche import hqc_avalanche_figure, read_distances
-from presentation_style import BLUE, FIGURE_STYLE, GRID, INK, MUTED, ORANGE, TEAL, number, slide, span
+from presentation_style import BLUE, FIGURE_STYLE, GRID, INK, MUTED, ORANGE, TEAL, number, save_svg, slide, span
 from run_hqc_avalanche import COMMIT as HQC_COMMIT, KAT_SHA, sha256
 
 
@@ -25,6 +27,12 @@ KEMS = ("ML-KEM-512", "ML-KEM-768", "ML-KEM-1024")
 OPERATIONS = {"keygen": "Генерация ключей", "encaps": "Инкапсуляция", "decaps": "Декапсуляция"}
 ANALYSIS_FIELDS = "kem,component,output,samples,input_bits,output_bits,mean_changed_bits".split(",")
 LATEST_PDF = ROOT / "output/pdf/pqlab.pdf"
+PUBLISHED = ROOT / "results/final/kem-performance"
+# Serialized public key and ciphertext lengths in bytes; see the static assertions
+# in src/kem/{mlkem,hqc}/params.hpp (FIPS 203 and HQC 5.1).
+EXCHANGE_SIZES = {"ML-KEM-512": (800, 768), "ML-KEM-768": (1184, 1088),
+                  "ML-KEM-1024": (1568, 1568), "HQC-1": (2241, 4433),
+                  "HQC-3": (4514, 8978), "HQC-5": (7237, 14421)}
 
 
 @dataclass(frozen=True)
@@ -93,6 +101,17 @@ def publish_pdf(source_pdf, destination_pdf):
         staged = Path(tmp) / destination_pdf.name
         shutil.copyfile(source_pdf, staged)
         staged.replace(destination_pdf)
+
+
+def published_runs(directory):
+    manifest = json.loads((directory / "environment.json").read_text(encoding="utf-8"))
+    count = manifest.get("repeats", 0)
+    if not isinstance(count, int) or count < 2 or manifest.get("status") != "complete":
+        raise ValueError(f"{directory}: нужен манифест завершённой серии")
+    names = [f"run-{i:02d}.csv" for i in range(1, count + 1)]
+    if manifest.get("runs") != names:
+        raise ValueError(f"{directory}: список CSV расходится с числом прогонов")
+    return [directory / name for name in names]
 
 
 def horizontal_axis(ax, centers, labels, xlabel):
@@ -245,7 +264,7 @@ def envelope_figure(plt):
     return fig
 
 
-def render(bench_paths, avalanche_path, output, hqc_rows):
+def render(bench_paths, avalanche_path, output, hqc_rows, hybrid_paths=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -253,19 +272,34 @@ def render(bench_paths, avalanche_path, output, hqc_rows):
 
     series = load_series(bench_paths)
     changes = read_avalanche(avalanche_path)
-    figures = (("pql1_rotation", envelope_figure, ()),
-               ("mlkem_latency", latency_figure, (series,)),
-               ("mlkem_avalanche", avalanche_figure, (changes,)),
-               ("hqc_avalanche", hqc_avalanche_figure, (hqc_rows,)),
-               ("kem_attack_assessment", assessment_figure, ()))
-    style = {**FIGURE_STYLE, "pdf.fonttype": 42}
+    figures = [("pql1_rotation", envelope_figure, ())]
+    has_hqc = any(primitive == "KEM" and name.startswith("HQC-")
+                  for primitive, name, _, _ in series.summary)
+    if has_hqc:
+        figures.append(("kem_latency", perf_fig, (series,)))
+        if any(row["median_cycles"] is not None for run in series.runs for key, row in run.items()
+               if key[0] == "KEM"):
+            figures.append(("kem_exchange", exchange_fig, (series, EXCHANGE_SIZES)))
+        else:
+            print("В CSV нет показаний TSC. График обмена в тактах пропущен.", file=sys.stderr)
+    else:
+        figures.append(("mlkem_latency", latency_figure, (series,)))
+    if hybrid_paths is not None:
+        hybrid = load_series(hybrid_paths)
+        if not has_hqc or series.metadata != hybrid.metadata:
+            raise ValueError("Для гибридного сравнения нужны шесть KEM и одна сборка, машина и компилятор")
+        figures.append(("hybrid_kem", hybrid_fig, (hybrid,)))
+    figures.extend((("mlkem_avalanche", avalanche_figure, (changes,)),
+                    ("hqc_avalanche", hqc_avalanche_figure, (hqc_rows,)),
+                    ("kem_attack_assessment", assessment_figure, ())))
+    style = {**FIGURE_STYLE, "pdf.fonttype": 42, "svg.hashsalt": "pqlab-presentation"}
     with plt.rc_context(style), PdfPages(output / "pqlab.pdf", metadata={"Title": "Стенд pqlab"}) as pdf:
         for name, draw, inputs in figures:
             fig = draw(plt, *inputs)
             try:
                 pdf.savefig(fig, facecolor="white")
-                for extension in ("png", "svg"):
-                    fig.savefig(output / f"{name}.{extension}", dpi=120, facecolor="white")
+                fig.savefig(output / f"{name}.png", dpi=120, facecolor="white")
+                save_svg(fig, output / f"{name}.svg")
             finally:
                 plt.close(fig)
 
@@ -273,21 +307,31 @@ def render(bench_paths, avalanche_path, output, hqc_rows):
 def main():
     parser = argparse.ArgumentParser(description="Презентация PQL1, экспериментов ML-KEM и HQC и оценки атак (PDF, PNG, SVG).")
     parser.add_argument("--bench-csv", type=Path, nargs="+", help="один или несколько CSV pqbench")
+    parser.add_argument("--hybrid-csv", type=Path, nargs="+", help="CSV seal/open из той же сборки")
+    parser.add_argument("--published", action="store_true", help="построить презентацию по сохранённой серии без новых замеров")
     parser.add_argument("--analysis-csv", type=Path, help="CSV эксперимента d/z из pqanalyze")
     parser.add_argument("--hqc-dir", type=Path, help="каталог готового опыта HQC с CSV и metadata.json")
     parser.add_argument("--output-dir", type=Path, help="новый каталог для результатов")
     args = parser.parse_args()
     if bool(args.bench_csv) != bool(args.analysis_csv):
         parser.error("укажите оба источника CSV или запустите без них для новых измерений")
+    if args.hybrid_csv and not args.bench_csv:
+        parser.error("--hybrid-csv используется вместе с --bench-csv и --analysis-csv")
+    if args.published and args.bench_csv:
+        parser.error("выберите --published или укажите свои CSV")
     now = datetime.now(timezone.utc)
     output = args.output_dir or ROOT / "results" / now.strftime("%Y-%m-%d/presentation-%H%M%S-%fZ")
     try:
         output.mkdir(exist_ok=False, parents=True)
-        bench_paths, avalanche_path = args.bench_csv, args.analysis_csv
+        bench_paths, avalanche_path, hybrid_paths = args.bench_csv, args.analysis_csv, args.hybrid_csv
+        if args.published:
+            bench_paths = published_runs(PUBLISHED / "kem")
+            hybrid_paths = published_runs(PUBLISHED / "hybrid")
+            avalanche_path = PUBLISHED / "mlkem-avalanche.csv"
         hqc_dir = args.hqc_dir
         if hqc_dir is None:
             standard_hqc = ROOT / "results/hqc-avalanche"
-            if standard_hqc.exists():
+            if not args.published and standard_hqc.exists():
                 hqc_dir = standard_hqc
             elif bench_paths:
                 hqc_dir = ROOT / "results/final/hqc-avalanche"
@@ -303,13 +347,17 @@ def main():
                             "--parallel", "4"], cwd=ROOT, check=True)
             apps = ROOT / "build/release/apps"
             series_dir, avalanche_path = output.resolve() / "bench", output / "avalanche.csv"
-            subprocess.run([sys.executable, ROOT / "scripts/run_bench.py", "--suite", "kem",
-                            "--filter", "ML-KEM-", "--repeats", "5", "--no-plots",
-                            "--output-dir", series_dir], cwd=ROOT, check=True)
+            run = [sys.executable, ROOT / "scripts/run_bench.py", "--repeats", "3", "--no-plots"]
+            subprocess.run([*run, "--suite", "kem", "--output-dir", series_dir], cwd=ROOT, check=True)
+            hybrid_dir = output.resolve() / "hybrid"
+            subprocess.run([*run, "--suite", "hybrid", "--filter", "/AES-256-GCM",
+                            "--sizes", "16,4096,65536,1048576", "--warmup", "3", "--output-dir", hybrid_dir],
+                           cwd=ROOT, check=True)
             bench_paths = sorted(series_dir.glob("run-*.csv"))
+            hybrid_paths = sorted(hybrid_dir.glob("run-*.csv"))
             subprocess.run([apps / "pqanalyze/pqanalyze", "--samples", "256", "--output", avalanche_path],
                            check=True)
-        render(bench_paths, avalanche_path, output, hqc_rows)
+        render(bench_paths, avalanche_path, output, hqc_rows, hybrid_paths)
         if args.output_dir is None:
             publish_pdf(output / "pqlab.pdf", LATEST_PDF)
             print(LATEST_PDF)

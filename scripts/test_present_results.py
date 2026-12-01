@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from present_results import ANALYSIS_FIELDS, KEMS, ROOT, publish_pdf, read_avalanche, read_hqc_run
+from present_results import (
+    ANALYSIS_FIELDS, KEMS, ROOT, publish_pdf, published_runs, read_avalanche, read_hqc_run,
+)
 
 
 class PresentationInputTest(unittest.TestCase):
@@ -105,6 +107,24 @@ class HqcRunTest(unittest.TestCase):
 
 
 class PublishPdfTest(unittest.TestCase):
+    def test_published_input_requires_complete_manifest_and_ordered_csv_list(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            path = directory / "environment.json"
+            files = ["run-01.csv", "run-02.csv", "run-03.csv"]
+
+            def write_manifest(status, runs):
+                path.write_text(json.dumps({"status": status, "repeats": 3, "runs": runs}))
+
+            write_manifest("running", files)
+            with self.assertRaisesRegex(ValueError, "завершённой"):
+                published_runs(directory)
+            write_manifest("complete", files[:-1])
+            with self.assertRaisesRegex(ValueError, "список CSV"):
+                published_runs(directory)
+            write_manifest("complete", files)
+            self.assertEqual(published_runs(directory), [directory / name for name in files])
+
     def test_updates_existing_destination_and_preserves_it_on_error(self):
         def interrupted_copy(_source, dest):
             Path(dest).write_bytes(b"partial")

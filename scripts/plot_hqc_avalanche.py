@@ -7,7 +7,7 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-from presentation_style import BLUE, FIGURE_STYLE, GRID, INK, MUTED, ORANGE, TEAL, number, slide, span
+from presentation_style import BLUE, FIGURE_STYLE, GRID, INK, MUTED, ORANGE, TEAL, number, save_svg, slide, span
 
 
 COLUMNS = ("kem,component,output,samples,input_bits,output_bits,mean_changed_bits,"
@@ -131,12 +131,10 @@ def render(rows, output_dir, extension):
         try:
             output_dir.mkdir(parents=True, exist_ok=True)
             path = output_dir / f"hqc_avalanche.{extension}"
-            fig.savefig(path, dpi=120, facecolor="white",
-                        metadata={"Date": None} if extension == "svg" else None)
             if extension == "svg":
-                # Matplotlib leaves a trailing space on each line of an SVG path.
-                lines = path.read_text(encoding="utf-8").splitlines()
-                path.write_text("\n".join(line.rstrip() for line in lines) + "\n", encoding="utf-8")
+                save_svg(fig, path)
+            else:
+                fig.savefig(path, dpi=120, facecolor="white")
         finally:
             plt.close(fig)
 

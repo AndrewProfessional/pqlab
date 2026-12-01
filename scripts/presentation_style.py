@@ -21,3 +21,10 @@ def slide(plt, title, subtitle):
     fig.text(.055, .91, title, size=37, weight="bold", color=INK)
     fig.text(.057, .849, subtitle, size=18, color=MUTED)
     return fig
+
+
+def save_svg(fig, path):
+    fig.savefig(path, facecolor="white", metadata={"Date": None})
+    # Keep vector assets suitable for version control (Matplotlib pads path commands).
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text("\n".join(line.rstrip() for line in lines) + "\n", encoding="utf-8")
