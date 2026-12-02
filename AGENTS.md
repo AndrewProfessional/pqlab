@@ -779,3 +779,7 @@ cmake --build --preset debug --target tidy          # clang-tidy
   Release дополнительно проверяет 10 000 инкапсуляций на каждый набор и файловую миграцию.
 - `pqanalyze --hqc --samples 768 --output results/hqc-native.csv` повторяет входы
   эксперимента из раздела 18 на реализации pqlab.
+- `python3 scripts/present_results.py --published` собирает презентацию по сохранённой
+  серии merge-коммита с собственным HQC. Исходные CSV времени и тактов всех шести KEM и
+  замеров KEM-DEM на AES-256-GCM лежат в `results/final/kem-performance/`. Команда без
+  флага запускает новые серии; `--hybrid-csv` принимает готовые парные замеры seal/open.

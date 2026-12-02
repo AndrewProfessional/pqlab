@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "started_utc": "2026-12-01T14:45:19+00:00",
+  "binary": "/tmp/pqlab-visual-e761e40/build/release/apps/pqbench/pqbench",
+  "binary_sha256": "96e9b78bafd21df873f064a7d390ca7a210bc5fa6fe0322a1dafd69d5f68ee69",
+  "platform": "Linux-6.8.0-40-generic-x86_64-with-glibc2.35",
+  "python": "3.10.12",
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "selected_cpu": 2,
+  "repeats": 3,
+  "command": [
+    "/tmp/pqlab-visual-e761e40/build/release/apps/pqbench/pqbench",
+    "--suite",
+    "kem",
+    "--iterations",
+    "10000",
+    "--seconds",
+    "1",
+    "--warmup",
+    "100",
+    "--sizes",
+    "16,256,4096,65536,1048576"
+  ],
+  "governor_before": "powersave",
+  "runs": [
+    "run-01.csv",
+    "run-02.csv",
+    "run-03.csv"
+  ],
+  "metadata": {
+    "commit": "e761e40e7962",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "compiler": "GNU 13.4.0",
+    "flags": " -O3 -march=native -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror"
+  },
+  "finished_utc": "2026-12-01T22:58:17+00:00"
+}
