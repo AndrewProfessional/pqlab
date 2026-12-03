@@ -1,8 +1,7 @@
 #pragma once
 
-// Numeric identifiers stored in the PQL1 envelope header. Assigned once and
-// never reused or renumbered (AGENTS.md, section 5). Names are the canonical
-// registry names.
+// The PQL1 envelope header stores these numeric identifiers. Once assigned,
+// an identifier permanently maps to its canonical registry name.
 
 #include <array>
 #include <cstdint>

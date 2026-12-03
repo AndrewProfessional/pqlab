@@ -1,7 +1,6 @@
 #pragma once
 
-// Hybrid encryption (KEM-DEM) with a separate data key, in the PQL1 envelope
-// format (see envelope.hpp and AGENTS.md, section 10).
+// Hybrid encryption (KEM-DEM) with a separate data key. See envelope.hpp for the PQL1 format.
 //
 //   seal:   (K, ct_kem) = Encaps(pk);  KEK = HKDF(K, salt = ct_kem, info);
 //           DEK random, wrapped under KEK; data encrypted under DEK in 64 KiB chunks.

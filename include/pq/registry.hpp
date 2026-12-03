@@ -14,8 +14,7 @@
 
 namespace pq {
 
-// Factory by canonical name (AGENTS.md, section 5). Applications and services
-// obtain algorithms only through the registry.
+// Applications and services obtain algorithms by their canonical registry names.
 // Implemented in src/core (participant 4).
 class Registry {
  public:

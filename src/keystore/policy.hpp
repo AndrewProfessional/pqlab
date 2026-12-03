@@ -1,6 +1,6 @@
 #pragma once
 
-// Key life cycle (AGENTS.md, section 10):
+// Key life cycle
 //   active -> retired -> destroyed,  and revoked from any state.
 // Only an active key may encrypt new data.
 

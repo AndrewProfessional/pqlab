@@ -1,7 +1,6 @@
 #pragma once
 
-// Wire format of the PQL1 envelope (AGENTS.md, section 10). All integers are
-// big-endian.
+// Wire format of the PQL1 envelope. All integers are big-endian.
 //
 //   part A (never changes):       "PQL1" | version[1] | aead_id[1] | data_nonce_prefix[7]
 //   part B (changes on rewrap):   kem_id[1] | key_id[16] | len(ct_kem)[4] | ct_kem |

@@ -51,7 +51,6 @@ GCC/G++ 13.4.0, CMake 3.31.10 и clang-format 18.1.8; Python и matplotlib уж�
 Пользовательские инструменты CMake и clang-format находятся в `~/.local/bin`.
 
 ```bash
-cd ~/ZashekuInformation
 export PATH="$HOME/.local/bin:$PATH"
 g++-13 --version
 cmake --version
@@ -81,8 +80,7 @@ cmake --build --preset asan --parallel 4
 ctest --preset asan --output-on-failure --parallel 4
 ```
 
-Запускайте эту проверку из обычного терминала: LeakSanitizer не работает под ptrace,
-в том числе в песочнице агента. Санитайзеры не надо отключать для обхода этого ограничения.
+Запускайте эту проверку из обычного терминала. LeakSanitizer не работает под `ptrace`.
 
 ## Release и список алгоритмов
 

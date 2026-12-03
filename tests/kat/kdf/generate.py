@@ -2,8 +2,8 @@
 """Generates expected HMAC/HKDF/PBKDF2 values over SHA3-256 with the OpenSSL CLI.
 
 There are no official vectors for these constructions with SHA-3, so OpenSSL is the
-reference (AGENTS.md, section 9). Inputs are deterministic byte patterns; outputs come
-only from OpenSSL. Usage: python3 -I generate.py  (writes *.rsp next to this script)
+reference. Inputs are deterministic byte patterns. Run python3 -I generate.py to
+write the OpenSSL outputs to *.rsp next to this script.
 """
 
 import os

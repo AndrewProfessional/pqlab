@@ -47,7 +47,7 @@ TYPED_TEST(MlKemTest, SizesMatchFips203Table3) {
   EXPECT_EQ(s.encaps_seed, 32U);
 }
 
-// AGENTS.md, section 9: Decaps(Encaps) = K on 10^4 cases per parameter set.
+// Check Decaps(Encaps) = K on 10^4 cases per parameter set.
 TYPED_TEST(MlKemTest, DecapsRecoversSharedSecret) {
   const TypeParam kem;
   TestRng rng(1);

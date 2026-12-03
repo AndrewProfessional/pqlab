@@ -1,9 +1,8 @@
 #pragma once
 
-// INSECURE test doubles standing in for AES and GCM until src/cipher and
-// src/mode exist (AGENTS.md, section 3). They honour the same contract as the
-// real ones: 12-byte nonce, 16-byte tag, ciphertext || tag, and a failed tag
-// check returns std::nullopt without releasing plaintext.
+// INSECURE test doubles for AES and GCM. The AEAD uses a 12-byte nonce, a 16-byte
+// tag and ciphertext || tag. A failed tag check returns std::nullopt without
+// releasing plaintext.
 //
 // XorCipher: E(x) = x xor key[0..16). Not a cipher.
 // StubGcm:   CTR-like keystream from the block cipher, tag = HMAC-SHA3-256.

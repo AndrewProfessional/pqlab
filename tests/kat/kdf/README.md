@@ -1,9 +1,8 @@
 # HMAC / HKDF / PBKDF2 over SHA3-256: OpenSSL reference values
 
 There are no official test vectors for HMAC, HKDF and PBKDF2 instantiated with SHA3-256.
-Following AGENTS.md (section 9), the expected values are produced by OpenSSL. The inputs
-are deterministic byte patterns defined in `generate.py`; every expected output comes from
-the `openssl mac` / `openssl kdf` command line, never from our own code.
+The inputs are deterministic byte patterns defined in `generate.py`. OpenSSL produces
+the expected values with the `openssl mac` and `openssl kdf` commands.
 
 Regenerate (overwrites the `.rsp` files next to the script):
 
