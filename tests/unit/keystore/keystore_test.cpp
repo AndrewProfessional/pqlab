@@ -639,8 +639,7 @@ TEST_F(KeystoreTest, UnknownAeadInARecordIsAnErrorNotACrash) {
   EXPECT_THROW((void)ks.unlock(id, kPw), pq::Error);
 }
 
-TEST_F(KeystoreTest, DefaultsFollowAgentsMd) {
-  // AGENTS.md, section 10: at least 600000 PBKDF2 iterations unless a test opts out.
+TEST_F(KeystoreTest, DefaultKdfCipherAndRotationPolicy) {
   static_assert(kDefaultKdfIterations >= 600000);
   const KeystoreOptions o;
   EXPECT_EQ(o.kdf_iterations, kDefaultKdfIterations);

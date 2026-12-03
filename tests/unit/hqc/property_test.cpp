@@ -3,7 +3,7 @@
 #include "pq/ct.hpp"
 #include "pq/registry.hpp"
 namespace {
-// AGENTS.md §9: 100 independent keys, 100 encapsulations per key.
+// Exercise 100 independent keys with 100 encapsulations per key.
 void check_round_trips(std::string_view name) {
   auto kem = pq::Registry::global().kem(name);
   pq::DeterministicRng rng(pq::Bytes(name.begin(), name.end()));

@@ -20,9 +20,8 @@ reduce the count to 1…full. The final selected round omits MixColumns, exactly
 the final full AES round. Services and registry factories use the full count;
 the four-round attack setup belongs exclusively in `analysis/attacks/`.
 
-The two S-box tables are indexed by secret bytes. This is the explicit exception
-allowed by `AGENTS.md`: cache-based leakage is a known limitation, so this
-implementation does **not** claim full constant-time security. Other arithmetic
+The two S-box tables are indexed by secret bytes. These lookups can leak
+information through the cache. Other arithmetic
 uses masks and fixed loops, without secret-dependent branches or division.
 No AES-NI or T-tables are used.
 

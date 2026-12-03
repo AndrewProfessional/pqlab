@@ -1,6 +1,6 @@
 #pragma once
 
-// Test double for an unauthenticated mode until src/mode exists (AGENTS.md, section 3).
+// Test double for an unauthenticated block cipher mode.
 // StubEcb honours the CipherMode contract for ECB: no IV, no padding, the length must be
 // a multiple of the block size. Combined with XorCipher it is not encryption at all.
 

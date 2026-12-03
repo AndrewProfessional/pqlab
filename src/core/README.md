@@ -9,7 +9,7 @@ Owner: participant 4. Namespace `pq`. Interfaces live in `include/pq/`.
 | `registry.cpp` | `Registry`: factories by canonical name; `Registry::global()` |
 | `endian.hpp` | Byte-order helpers (`load32_le`, `store64_be`, ...) |
 
-`SecureBytes`, `secure_zero` and `ct_*` stay header-only in `include/pq/` (see AGENTS.md, section 14).
+`SecureBytes`, `secure_zero` and the `ct_*` helpers are implemented in the headers under `include/pq/`.
 
 ## Registry
 
